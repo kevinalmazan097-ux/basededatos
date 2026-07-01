@@ -49,3 +49,11 @@ docker run -d --name server-postgresg3 \
 -e POSTGRES_PASSWORD=123456 \
 -p 5456:5432 -v vol-postgresg3:/var/lib/postgresql/data \
 eba8d
+
+### Contenedores de SQL server Con volumen
+docker run -e "ACCEPT_EULA=Y" -e "MSSQL_SA_PASSWORD=P@ssw0rd" \
+   -u 0 \
+   -p 1451:1433 --name SQLServerG1 \
+   -d -v vol.sqlserverg3:/var/opt/mssql/data \
+   d01cc
+
