@@ -34,6 +34,5 @@
 ## Ejercicio7
 
 ![Solucion Eje2](../img/Ejercicio7ModeloRelacional.png)
-
-
+![Solucion Eje2](../img/ER_Ejercicio7.png.jpeg)
 
