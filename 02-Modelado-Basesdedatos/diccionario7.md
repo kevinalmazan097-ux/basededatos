@@ -183,3 +183,4 @@ El sistema facilita el control de la estructura organizacional de la empresa y l
 ---
 
 # 9. Diagrama Relacional
+![Solucion Eje2](../img/ER_Ejercicio7.png.jpeg)
