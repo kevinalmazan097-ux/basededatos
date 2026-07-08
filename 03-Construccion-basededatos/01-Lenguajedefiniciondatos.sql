@@ -138,3 +138,73 @@ FROM profesor;
   
   INSERT INTO profesor (numero_nomina, nombre, apellido_materno)
   VALUES ('sffreds34', 'Kevin', 'Sonrics')
+
+  -- Restriccion Unique
+
+  CREATE TABLE categoria(
+  categoria_id INT NOT NULL PRIMARY KEY IDENTITY(1,1),
+  nombre VARCHAR (20) NOT NULL UNIQUE,
+  activo BIT NOT NULL,
+  );
+  GO
+   INSERT INTO categoria
+   VALUES(UPPER('carnes frias'),1);
+
+   INSERT INTO categoria
+   VALUES(UPPER('carnes frias'),1);
+
+   DROP TABLE categoria;
+   GO
+
+     CREATE TABLE categoria(
+  categoria_id INT NOT NULL IDENTITY(1,1)
+  CONSTRAINT pk_categoria
+  PRIMARY KEY (categoria_id),
+  nombre VARCHAR (20) NOT NULL
+  CONSTRAINT uq_categoria_nombre
+  UNIQUE,
+  activo BIT NOT NULL,
+  );
+  GO
+
+  DROP TABLE categoria;
+  GO
+
+    CREATE TABLE categoria(
+  categoria_id INT NOT NULL  IDENTITY(1,1),
+  nombre VARCHAR (20) NOT NULL UNIQUE,
+  activo BIT NOT NULL,
+  CONSTRAINT pk_categoria
+  PRIMARY KEY (categoria_id),
+  CONSTRAINT uq_categoria_nombre
+  UNIQUE (nombre)
+  );
+  GO
+
+  DROP TABLE categoria;
+  GO
+
+  --Restriccion DEFAUL
+
+  CREATE TABLE categoria(
+  categoria_id INT NOT NULL  IDENTITY(1,1),
+  nombre VARCHAR (20) NOT NULL UNIQUE,
+  activo BIT NOT NULL,
+  CONSTRAINT pk_categoria
+  PRIMARY KEY (categoria_id),
+  CONSTRAINT uq_categoria_nombre
+  UNIQUE (nombre)
+  );
+  GO
+
+  INSERT INTO categoria (nombre, activo)
+  VALUES('carnes Frias', DEFAULT);
+
+  INSERT INTO categoria (nombre, activo)
+  VALUES('carnes Frias');
+
+  SELECT *
+  FROM categoria;
+
+  --TODO: CREAR LAS TABLAS DE LAS OTRAS DOS FROMAS
+  --TODO: CHEK
