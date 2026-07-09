@@ -138,73 +138,245 @@ FROM profesor;
   
   INSERT INTO profesor (numero_nomina, nombre, apellido_materno)
   VALUES ('sffreds34', 'Kevin', 'Sonrics')
+  -- 
+CREATE TABLE categoria(
+	categoria_id INT NOT NULL IDENTITY(1, 1),
+	nombre VARCHAR(20) NOT NULL UNIQUE,
+	activo BIT NOT NULL
+);
+GO
 
-  -- Restriccion Unique
+INSERT INTO categoria VALUES (UPPER('carnes frías'), 1);
+INSERT INTO categoria VALUES (UPPER('carnes frías'), 1);
 
-  CREATE TABLE categoria(
-  categoria_id INT NOT NULL PRIMARY KEY IDENTITY(1,1),
-  nombre VARCHAR (20) NOT NULL UNIQUE,
-  activo BIT NOT NULL,
-  );
-  GO
-   INSERT INTO categoria
-   VALUES(UPPER('carnes frias'),1);
+DROP TABLE categoria;
 
-   INSERT INTO categoria
-   VALUES(UPPER('carnes frias'),1);
+CREATE TABLE categoria(
+	categoria_id INT NOT NULL IDENTITY(1, 1),
+	CONSTRAINT pk_categoria PRIMARY KEY (categoria_id),
+	nombre VARCHAR(20) NOT NULL	CONSTRAINT uq_categoria_nombre UNIQUE,
+	activo BIT NOT NULL
+);
+GO
 
-   DROP TABLE categoria;
-   GO
+DROP TABLE categoria;
 
-     CREATE TABLE categoria(
-  categoria_id INT NOT NULL IDENTITY(1,1)
-  CONSTRAINT pk_categoria
-  PRIMARY KEY (categoria_id),
-  nombre VARCHAR (20) NOT NULL
-  CONSTRAINT uq_categoria_nombre
-  UNIQUE,
-  activo BIT NOT NULL,
-  );
-  GO
+CREATE TABLE categoria(
+	categoria_id INT NOT NULL IDENTITY(1, 1),
+	nombre VARCHAR(20) NOT NULL,
+	activo BIT NOT NULL,
+	CONSTRAINT pk_categoria PRIMARY KEY (categoria_id),
+	CONSTRAINT uq_categoria_nombre UNIQUE (nombre)
+);
+GO
 
-  DROP TABLE categoria;
-  GO
+-- RESTRICCIÓN DEFAULT
+CREATE TABLE categoria(
+	categoria_id INT NOT NULL IDENTITY(1, 1),
+	nombre VARCHAR(20) NOT NULL,
+	activo BIT NOT NULL DEFAULT 1,
+	CONSTRAINT pk_categoria PRIMARY KEY (categoria_id),
+	CONSTRAINT uq_categoria_nombre UNIQUE (nombre)
+);
+GO
 
-    CREATE TABLE categoria(
-  categoria_id INT NOT NULL  IDENTITY(1,1),
-  nombre VARCHAR (20) NOT NULL UNIQUE,
-  activo BIT NOT NULL,
-  CONSTRAINT pk_categoria
-  PRIMARY KEY (categoria_id),
-  CONSTRAINT uq_categoria_nombre
-  UNIQUE (nombre)
-  );
-  GO
+INSERT INTO categoria(nombre, activo) VALUES ('Carnes frías', DEFAULT);
+INSERT INTO categoria(nombre) VALUES ('Lacteos');
 
-  DROP TABLE categoria;
-  GO
+SELECT * FROM categoria;
 
-  --Restriccion DEFAUL
+CREATE DATABASE express_patito;
+GO
 
-  CREATE TABLE categoria(
-  categoria_id INT NOT NULL  IDENTITY(1,1),
-  nombre VARCHAR (20) NOT NULL UNIQUE,
-  activo BIT NOT NULL,
-  CONSTRAINT pk_categoria
-  PRIMARY KEY (categoria_id),
-  CONSTRAINT uq_categoria_nombre
-  UNIQUE (nombre)
-  );
-  GO
+USE express_patito;
+GO
 
-  INSERT INTO categoria (nombre, activo)
-  VALUES('carnes Frias', DEFAULT);
+-- Primera forma de construcción (no utilizar en el futuro)
+CREATE TABLE producto(
+	producto_id INT NOT NULL IDENTITY(1, 1),
+	nombre VARCHAR(20) NOT NULL UNIQUE,
+	descripcion VARCHAR(80),
+	precio DECIMAL(10, 2) NOT NULL CHECK (precio > 0.0),
+	existencia INT NOT NULL CHECK(existencia > 0 AND existencia <= 100),
+	activo BIT NOT NULL DEFAULT 1,
+	tipo CHAR(1) NOT NULL CHECK(tipo = 'r' OR tipo = 'p')
+);
+GO
 
-  INSERT INTO categoria (nombre, activo)
-  VALUES('carnes Frias');
+INSERT INTO producto VALUES ('pitufo', 'corrientona', 12.50, 30, DEFAULT, 'p');
+INSERT INTO producto VALUES ('Quesadita', 'sabrosona', 12.50, 34, DEFAULT, 'r');
+INSERT INTO producto(nombre, precio, existencia, tipo) VALUES ('Pantera rosa', 89.9, 56, 'p');
 
-  SELECT *
-  FROM categoria;
+DROP TABLE producto;
 
-  --TODO: CREAR LAS TABLAS DE LAS OTRAS DOS FROMAS
-  --TODO: CHEK
+-- Segunda forma de construcción (Restricción por columna)
+CREATE TABLE producto(
+	producto_id INT NOT NULL IDENTITY(1, 1) CONSTRAINT pk_producto PRIMARY KEY,
+	nombre VARCHAR(20) NOT NULL CONSTRAINT uq_producto_nombre UNIQUE,
+	descripcion VARCHAR(80),
+	precio DECIMAL(10, 2) NOT NULL CONSTRAINT ck_producto_precio CHECK (precio > 0.0),
+	existencia INT NOT NULL CONSTRAINT ck_producto_existencia CHECK(existencia BETWEEN 1 AND 100),
+	activo BIT NOT NULL CONSTRAINT df_producto_activo DEFAULT 1,
+	tipo CHAR(1) NOT NULL CONSTRAINT ck_producto_tipo CHECK(tipo IN ('r', 'p'))
+);
+GO
+DROP TABLE producto
+
+-- Tercer forma de construccion (definición al final)
+CREATE TABLE producto(
+	producto_id INT NOT NULL IDENTITY(1, 1),
+	nombre VARCHAR(20) NOT NULL,
+	descripcion VARCHAR(80),
+	precio DECIMAL(10, 2) NOT NULL,
+	existencia INT NOT NULL,
+	activo BIT NOT NULL CONSTRAINT df_producto_activo DEFAULT 1,
+	tipo CHAR(1) NOT NULL,
+	CONSTRAINT pk_producto PRIMARY KEY (producto_id),
+	CONSTRAINT uq_producto_nombre UNIQUE (nombre),
+	CONSTRAINT ck_producto_precio CHECK (precio > 0.0),
+	CONSTRAINT ck_producto_existencia CHECK (existencia BETWEEN 1 AND 100),
+
+
+);
+GO
+
+
+--Restriccion Foreign key (Integridad Referencial)
+
+CREATE TABLE proveedor(
+     proveedor_id INT NOT NULL IDENTITY (1,1),
+	 empresa VARCHAR(20) NOT NULL,
+	 limite_credito NUMERIC(10,2) NOT NULL,
+	 activo BIT NOT NULL
+	 CONSTRAINT df_proveedor_activo
+	 DEFAULT 1,
+	 created_at DATETIME2 NOT NULL
+	  CONSTRAINT df_proveedor_create_at
+	 DEFAULT SYSDATETIME(),
+	 update_at DATETIME2 NOT NULL
+	 CONSTRAINT df_proveedor_updated_at
+	 DEFAULT SYSDATETIME(),
+	 CONSTRAINT pk_provedor
+	 PRIMARY KEY (proveedor_id),
+	 CONSTRAINT uq_proveedor_empresa
+	 UNIQUE (empresa),
+	 CONSTRAINT ck_proveedor_limite_credito
+	 CHECK (limite_credito BETWEEN 100 AND 100000)
+);
+GO
+
+CREATE TABLE contacto_proveedor(
+contacto_id INT IDENTITY (1,1)
+CONSTRAINT pk_contacto_proveedor
+PRIMARY KEY,
+nombre VARCHAR(30) NOT NULL,
+apellido_paterno VARCHAR(15) NOT NULL,
+apellido_materno VARCHAR(15)  NULL,
+telefono VARCHAR (18) NOT NULL,
+proveedor_id INT NOT NULL,
+CONSTRAINT fk_contacto_proveedor_proveedor
+FOREIGN KEY (proveedor_id)
+REFERENCES proveedor (proveedor_id)
+
+);
+GO
+
+INSERT INTO proveedor (empresa, limite_credito)
+VALUES ('cola-cola', 78000),
+       ('Pecsi', 7485),
+	   ('Bimbo', 10000);
+
+	   SELECT *
+	   FROM proveedor;
+
+	   INSERT INTO contacto_proveedor(nombre, apellido_paterno, apellido_materno, telefono, proveedor_id)
+VALUES ('Luis', 'aguilar', NULL, '14585666', 1);
+      
+
+	  	   INSERT INTO contacto_proveedor(nombre, apellido_paterno, apellido_materno, telefono, proveedor_id)
+VALUES ('Casilda', 'Cabeza', 'de vaca', '14585666', 1);
+
+	   INSERT INTO contacto_proveedor(nombre, apellido_paterno, apellido_materno, telefono, proveedor_id)
+VALUES ('Karen', 'Cabeza', 'Grande', '14585666', 1);
+
+  INSERT INTO contacto_proveedor(nombre, apellido_paterno, apellido_materno, telefono, proveedor_id)
+VALUES ('Arcadia', 'Puerco', 'Rosa', '14585',3);
+
+SELECT *
+FROM contacto_proveedor
+
+TRUNCATE TABLE contacto_proveedor;
+TRUNCATE TABLE proveedor; --Elimina datos de las tablas pero no las tablas y que no tenga Referencias
+
+DROP TABLE contacto_proveedor;
+DROP TABLE proveedor;
+-- ON DELECT
+CREATE TABLE proveedor(
+     proveedor_id INT NOT NULL,
+	 empresa VARCHAR(20) NOT NULL,
+	 limite_credito NUMERIC(10,2) NOT NULL,
+	 activo BIT NOT NULL
+	 CONSTRAINT df_proveedor_activo
+	 DEFAULT 1,
+	 created_at DATETIME2 NOT NULL
+	  CONSTRAINT df_proveedor_create_at
+	 DEFAULT SYSDATETIME(),
+	 update_at DATETIME2 NOT NULL
+	 CONSTRAINT df_proveedor_updated_at
+	 DEFAULT SYSDATETIME(),
+	 CONSTRAINT pk_provedor
+	 PRIMARY KEY (proveedor_id),
+	 CONSTRAINT uq_proveedor_empresa
+	 UNIQUE (empresa),
+	 CONSTRAINT ck_proveedor_limite_credito
+	 CHECK (limite_credito BETWEEN 100 AND 100000)
+);
+GO
+
+
+CREATE TABLE contacto_proveedor(
+contacto_id INT IDENTITY (1,1)
+CONSTRAINT pk_contacto_proveedor
+PRIMARY KEY,
+nombre VARCHAR(30) NOT NULL,
+apellido_paterno VARCHAR(15) NOT NULL,
+apellido_materno VARCHAR(15)  NULL,
+telefono VARCHAR (18) NOT NULL,
+proveedor_id INT NOT NULL,
+CONSTRAINT fk_contacto_proveedor_proveedor
+FOREIGN KEY (proveedor_id)
+REFERENCES proveedor (proveedor_id)
+ON DELETE NO ACTION
+ON UPDATE NO ACTION 
+
+);
+GO
+
+INSERT INTO proveedor (empresa, limite_credito)
+VALUES ('cola-cola', 78000),
+       ('Pecsi', 7485),
+	   ('Bimbo', 10000);
+
+	   SELECT *
+	   FROM proveedor;
+
+	   
+	   INSERT INTO contacto_proveedor(nombre, apellido_paterno, apellido_materno, telefono, proveedor_id)
+VALUES ('Luis', 'aguilar', NULL, '14585666', 1);
+      
+
+	  	   INSERT INTO contacto_proveedor(nombre, apellido_paterno, apellido_materno, telefono, proveedor_id)
+VALUES ('Casilda', 'Cabeza', 'de vaca', '14585666', 1);
+
+SELECT *
+FROM contacto_proveedor
+
+--Eliminar el padre no action
+
+DELETE FROM contacto_provedor
+WHERE proveedor_id = 1;
+
+DELETE FROM proveedor
+WHERE provedor_id = 1;
+
+-- TODO: se debe revisar el ON UPDATE NO ACTION Y LAS DEMAS INTEGRIDADES REFERENCIALES
