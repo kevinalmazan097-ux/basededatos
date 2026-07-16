@@ -379,4 +379,9 @@ WHERE proveedor_id = 1;
 DELETE FROM proveedor
 WHERE provedor_id = 1;
 
+-- ALTER
+
+
+
+
 -- TODO: se debe revisar el ON UPDATE NO ACTION Y LAS DEMAS INTEGRIDADES REFERENCIALES

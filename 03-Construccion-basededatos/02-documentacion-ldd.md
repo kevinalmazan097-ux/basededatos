@@ -116,4 +116,19 @@ legibles.
 - df (defaul)
 - ix (index)
 
+## ALTER TABLE
+
+permite modificar una tabla existente
+
+puede:
+
+- agregar columnas
+- Eliminar columnas
+- Modificar columnas
+- Agregar restricciones
+- Eliminar restricciones
+
+
+
+
  
