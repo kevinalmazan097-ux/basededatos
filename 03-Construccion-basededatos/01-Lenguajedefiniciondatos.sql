@@ -385,3 +385,9 @@ WHERE provedor_id = 1;
 
 
 -- TODO: se debe revisar el ON UPDATE NO ACTION Y LAS DEMAS INTEGRIDADES REFERENCIALES
+
+-- llave recursiva
+gerente_ssn INT NULL
+CONSTRAINT fk_empleado_empleado
+FOREIGN KEY (gerente_ssn)
+REFERENCES empleado(ssn),
